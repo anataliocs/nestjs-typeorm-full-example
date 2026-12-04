@@ -71,7 +71,7 @@ describe('StablecoinsController', () => {
       'id',
       '00000000-0000-0000-0000-000000000000',
     );
-    expect(cards[0]).toHaveProperty('cardName', 'John Doe');
+    expect(cards[0]).toHaveProperty('cardName', 'Test User');
   });
 
   it('createCard response should be defined', async () => {

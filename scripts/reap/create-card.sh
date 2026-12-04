@@ -15,13 +15,13 @@ curl --location 'https://sandbox.api.caas.reap.global/cards' \
     "spendLimit": 0,
     "customerType": "Business",
     "kyc": {
-        "fullName": "Chris Anatalio",
+        "fullName": "Test User",
         "entityType": "Person",
-        "businessName": "Hella Consulting",
+        "businessName": "Test Company",
         "businessRegistrationNumber": "12345",
         "cardholder": {
-            "firstName": "Chris",
-            "lastName": "Anatalio",
+            "firstName": "test",
+            "lastName": "User",
             "dob": "1984-08-08",
             "residentialAddress": {
                 "line1": "string",
@@ -60,14 +60,14 @@ curl --location 'https://sandbox.api.caas.reap.global/cards' \
         }
     },
     "expiryDate": "2029-08-08",
-    "preferredCardName": "Chris Anatalio",
+    "preferredCardName": "Test User",
     "meta": {
         "otpPhoneNumber": {
             "dialCode": 1,
-            "phoneNumber": "5033472552"
+            "phoneNumber": "1234567890"
         },
         "id": "string",
-        "email": "user@example.com"
+        "email": "testuser@example.com"
     },
     "cardDesign": "1446b2b0-9ad3-4589-84e6-e74ab14e2cce"
 }'

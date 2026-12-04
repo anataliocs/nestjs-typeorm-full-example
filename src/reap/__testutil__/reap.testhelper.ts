@@ -26,8 +26,8 @@ const mockPaginationMetaDto = {
 // Mock card.dto.ts for card endpoint
 export const mockCardDto = {
   id: '00000000-0000-0000-0000-000000000000',
-  cardName: 'John Doe',
-  secondaryCardName: 'Johnny D',
+  cardName: 'Test User',
+  secondaryCardName: 'Test',
   last4: '1234',
   cardType: 'virtual',
   availableCredit: '1000.00',
@@ -65,8 +65,8 @@ export const mockCardDto = {
   },
   bulkShippingID: null,
   meta: {
-    id: 'user-1',
-    email: 'user@example.com',
+    id: 'test-user-1',
+    email: 'testuser@example.com',
     otpPhoneNumber: {
       dialCode: 1,
       phoneNumber: '5551234567',

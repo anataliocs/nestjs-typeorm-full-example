@@ -27,7 +27,7 @@ describe('EthersService', () => {
           useValue: {
             rpcServerUrl: 'https://mainnet.infura.io/v3/', // note trailing slash
             network: 'mainnet',
-            apiKey: '0e041bf23121eef2131f2321abf',
+            apiKey: 'fake0e041bf23121eef2131f2321abf',
           } as EthersSdkConfig,
         },
         {
@@ -37,7 +37,7 @@ describe('EthersService', () => {
               if (key === 'ETHERS_RPC_SERVER_URL')
                 return 'https://mainnet.infura.io/v3/';
               if (key === 'ETHERS_RPC_API_KEY')
-                return '0e041bf23121eef2131f2321abf';
+                return 'fake0e041bf23121eef2131f2321abf';
             }),
           },
         },

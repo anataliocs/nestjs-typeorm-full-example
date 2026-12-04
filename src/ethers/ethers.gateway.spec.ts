@@ -23,7 +23,7 @@ describe('EthersGateway', () => {
           useValue: {
             rpcServerUrl: 'https://mainnet.infura.io/v3/', // note trailing slash
             network: 'mainnet',
-            apiKey: '0e041bf23121eef2131f2321abf',
+            apiKey: 'fakeapikey',
           } as EthersSdkConfig,
         },
         {
@@ -32,8 +32,7 @@ describe('EthersGateway', () => {
             get: jest.fn((key: string) => {
               if (key === 'ETHERS_RPC_SERVER_URL')
                 return 'https://mainnet.infura.io/v3/';
-              if (key === 'ETHERS_RPC_API_KEY')
-                return '0e041bf23121eef2131f2321abf';
+              if (key === 'ETHERS_RPC_API_KEY') return 'fakeapikey';
             }),
           },
         },
