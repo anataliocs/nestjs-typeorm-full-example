@@ -81,4 +81,20 @@ describe('EthersController', () => {
     expect(ethersSdkMock).toHaveBeenCalledTimes(1);
     expect(blockNumber).toHaveProperty('blockNumber', 123456789);
   });
+
+  it('getFinalizedBlock() should emit the finalized block', async () => {
+    jest.spyOn(ethersSdkService, 'getFinalizedBlock').mockResolvedValue({
+      number: 23_999_936,
+      date: '2026-01-01T00:00:00.000Z',
+      hash: '0xab',
+    } as never);
+
+    await expect(
+      firstValueFrom(controller.getFinalizedBlock()),
+    ).resolves.toEqual({
+      blockNumber: 23_999_936,
+      date: '2026-01-01T00:00:00.000Z',
+      hash: '0xab',
+    });
+  });
 });

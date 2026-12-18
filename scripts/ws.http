@@ -53,3 +53,30 @@ Content-Type: application/json // We use it for highlighting
   }
 }
 === wait-for-server
+### WebSocket Message to subscribe to bitcoinjs-lib Latest Blocknumber
+WEBSOCKET {{ws}}
+Content-Type: application/json // We use it for highlighting
+
+===
+{
+  "event": "bitcoin-subscribe-blocks",
+  "data": {
+    "client": "vanilla.js",
+    "topic": "block-number"
+  }
+}
+=== wait-for-server
+
+### WebSocket Message to subscribe to bitcoinjs-lib Finalized Blocks
+WEBSOCKET {{ws}}
+Content-Type: application/json // We use it for highlighting
+
+===
+{
+  "event": "bitcoin-subscribe-blocks",
+  "data": {
+    "client": "vanilla.js",
+    "topic": "finalized-blocks"
+  }
+}
+=== wait-for-server

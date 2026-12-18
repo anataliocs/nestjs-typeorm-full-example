@@ -12,14 +12,15 @@ export enum ServerStatus {
 export const CONFIG_OPTIONS = 'CONFIG_OPTIONS';
 
 /**
- * Interface defining standard interfaces to implement for SDK services, including lifecycle hooks.
- *
- * @see [Lifecycle Events](https://docs.nestjs.com/fundamentals/lifecycle-events)
- *
- * @publicApi
+ * Lifecycle hooks every SDK service implements.
+ * @see https://docs.nestjs.com/fundamentals/lifecycle-events
  */
 export interface SdkService extends OnApplicationShutdown, OnModuleInit {}
 
+/**
+ * Holds an SDK client (`rpcServer`) and its connection status. The app fails
+ * to bootstrap if an SDK did not connect in `onModuleInit`.
+ */
 export class SdkServiceBase<Type> implements OnApplicationBootstrap {
   protected _rpcServer: Type;
   protected _rpcServerStatus: ServerStatus = ServerStatus.NotConnected;

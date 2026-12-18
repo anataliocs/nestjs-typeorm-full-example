@@ -23,3 +23,15 @@ query {
     }
 }
 
+### GraphQL request for Block by Number from bitcoinjs-lib
+GRAPHQL {{host}}/graphql
+
+query {
+    getBitcoinBlockByNumber(blockNumber: 840000) {
+        creationDate,
+        blockNumber,
+        hash,
+        nonce,
+        transactionCount
+    }
+}

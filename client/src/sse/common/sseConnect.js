@@ -1,7 +1,9 @@
-import { createLinkEth } from '../../../util/utils.js';
-
+/**
+ * Opens an EventSource and appends each event (JSON data + explorer link) to `#messages`.
+ * @param {string} url SSE endpoint, e.g. http://127.0.0.1:3000/ethers/sse/block-number/
+ * @param {(block: object) => HTMLAnchorElement} linkFunction Explorer link for a block.
+ */
 export class SSEConnect {
-  // Example: http://127.0.0.1:3000/ethers/sse/block-number/
   constructor(url, linkFunction) {
     this.eventSource = new EventSource(url, {
       withCredentials: false,

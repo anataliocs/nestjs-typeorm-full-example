@@ -19,23 +19,21 @@ By participating, you agree to uphold the standards of respectful, inclusive, an
 ## Getting Started
 1. Fork the repository and clone your fork.
 2. Ensure you have the following installed:
-   - Node.js 18+ (LTS recommended)
-   - pnpm 9+
+   - Node.js 22+ (see `.nvmrc`)
+   - pnpm 10 (pinned by `packageManager` in `package.json`)
    - Optional: Endor CLI if you want to run local PostgreSQL: `npm i -g @endorhq/cli`
 3. Install dependencies:
    - `pnpm install`
 
 ## Development Workflow
-- Run PostgreSQL locally (optional if your change doesn’t require DB access):
-  - `endor run postgres`
-- Start the app in watch mode:
-  - `pnpm start:dev`
+- Run everything offline, with every external dependency mocked: `pnpm start:local` (see `local/README.md`)
+- Or run against real services: start PostgreSQL (`pnpm db`), configure `.env`, then `pnpm start:dev`
 - Open Swagger at http://127.0.0.1:3000/api
 
-Before opening a PR, make sure to:
-- Build: `pnpm build`
-- Lint and fix: `pnpm lint`
-- Run tests: `pnpm test` (or `pnpm test:ci` in CI-like conditions)
+Before opening a PR, make sure to run:
+- `pnpm check` (typecheck, build, lint, unit tests)
+- `pnpm test:local` (end-to-end smoke test against the local mocks)
+- `pnpm graphql:generate` if you changed GraphQL types or resolvers (commit `src/schema.gql` and `src/graphql.ts`)
 
 ## Commit Message Convention
 Use Conventional Commits to keep history readable and enable tooling:
@@ -53,17 +51,16 @@ Use Conventional Commits to keep history readable and enable tooling:
 - Update or add tests for changed functionality.
 - Update docs (README or comments) when behavior changes.
 - Ensure the checklist below is satisfied:
-  - [ ] Code compiles (pnpm build)
-  - [ ] Lint passes (pnpm lint)
-  - [ ] All tests pass locally (pnpm test)
+  - [ ] `pnpm check` passes
+  - [ ] `pnpm test:local` passes
   - [ ] API changes documented (Swagger/README where applicable)
 
 ## Testing
 - Unit tests: `pnpm test`
-- E2E tests: `pnpm test:e2e`
 - Coverage: `pnpm test:cov`
+- End-to-end against local mocks: `pnpm test:local`
 
-Add tests alongside your changes. For NestJS controllers/services, prefer fast unit tests with mocks. Use e2e tests only for flows that require the full app.
+Add tests alongside your changes. For NestJS controllers/services, prefer fast unit tests with mocks.
 
 ## Linting & Formatting
 - ESLint: `pnpm lint`
@@ -74,10 +71,14 @@ Add tests alongside your changes. For NestJS controllers/services, prefer fast u
 - `pnpm start` → start once
 - `pnpm start:dev` → start with watch
 - `pnpm start:prod` → run compiled app
+- `pnpm start:local` → run offline with every external dependency mocked (see `local/README.md`)
+- `pnpm test:local` → boot in local mode and run the end-to-end smoke test
+- `pnpm graphql:generate` → regenerate `src/schema.gql` and `src/graphql.ts`
 - `pnpm build` → compile with SWC and type-check
 - `pnpm lint` → run ESLint with autofix
-- `pnpm test` / `pnpm test:e2e` / `pnpm test:cov` → run tests
+- `pnpm test` / `pnpm test:cov` → run tests
 - `pnpm test:ci` → build + lint + jest in CI
+- `pnpm check` → typecheck + build + lint + jest (the quality gate)
 - `pnpm db` → run local PostgreSQL via Endor CLI
 
 ## Security

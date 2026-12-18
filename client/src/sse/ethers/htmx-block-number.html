@@ -26,7 +26,7 @@
   <header class="container-fluid pico-background-pumpkin-50">
     <nav>
       <ul>
-        <li><img src="../../../img/eth-diamond.svg" alt="Solana Logo" width="40" /></li>
+        <li><img src="../../../img/eth-diamond.svg" alt="Ethereum Logo" width="40" /></li>
         <li>Ethereum</li>
       </ul>
       <ul>
@@ -43,16 +43,24 @@
 
   <div class="grid">
     <div>
-      <article>
+      <!-- sse-open / sse-close events bubble up from #stream. -->
+      <article hx-on::sse-open="htmx.find('#connection-status').textContent = 'Connected!'"
+               hx-on::sse-close="htmx.find('#connection-status').textContent = 'Closed'">
         <strong>Emitted Events - New Blocks by Block Number</strong>
         <p>
           <ins id="connection-status"></ins>
         </p>
         <progress id="progress-bar"></progress>
-        <article id="messages" hx-ext="sse" sse-connect="http://127.0.0.1:3000/ethers/sse/block-number/"
-                 sse-swap="message"></article>
+        <!-- Each SSE "message" event replaces #messages with the event data. -->
+        <div id="stream" hx-ext="sse" sse-connect="http://127.0.0.1:3000/ethers/sse/block-number/"
+             sse-swap="message" hx-target="#messages" hx-swap="innerHTML"></div>
+        <article id="messages"></article>
       </article>
-      <button onclick="closeEventSource()">Close Stream</button>
+      <!-- A "delete" swap cleans up the sse-connect element, closing the EventSource. -->
+      <button id="close-connection-button"
+              hx-on:click="htmx.swap('#stream', '', { swapStyle: 'delete' })">
+        Close Stream
+      </button>
     </div>
     <div></div>
   </div>

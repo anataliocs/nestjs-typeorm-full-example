@@ -1,10 +1,10 @@
 // Utility script: Wrap all unquoted parameter names (object keys) with double quotes
-// Usage: node scripts/quote-json-keys.js
+// Usage: node scripts/util/quote-json-keys.js
 
 const fs = require('fs');
 const path = require('path');
 
-const filePath = path.join(__dirname, 'wormhole-config.json');
+const filePath = path.join(__dirname, '..', 'wormhole', 'wormhole-config.json');
 
 let text = fs.readFileSync(filePath, 'utf8');
 

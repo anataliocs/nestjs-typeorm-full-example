@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+import { firstValueFrom } from 'rxjs';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SolkitController } from './solkit.controller';
 import { SolkitService } from './solkit.service';
@@ -68,5 +70,50 @@ describe('SolkitController', () => {
     expect(solkitSdkService).toBeDefined();
     expect(configService).toBeDefined();
     expect(controller).toBeDefined();
+  });
+
+  describe('endpoints', () => {
+    beforeEach(() => {
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('getServerStatus should return the SDK status', () => {
+      jest
+        .spyOn(solkitSdkService, 'rpcServerStatus', 'get')
+        .mockReturnValue('Connected');
+
+      expect(controller.getServerStatus()).toBe('Connected');
+    });
+
+    it('getBlockNumber should emit the finalized block height', async () => {
+      jest
+        .spyOn(solkitSdkService, 'getBlockNumber')
+        .mockResolvedValue(361_000_000n);
+
+      await expect(
+        firstValueFrom(controller.getBlockNumber()),
+      ).resolves.toEqual({ blockNumber: '361000000' });
+    });
+
+    it('getFinalizedBlock should emit the finalized block', async () => {
+      jest.spyOn(solkitSdkService, 'getFinalizedBlock').mockResolvedValue({
+        slot: 380_000_000n,
+        blockHeight: 361_000_000n,
+        blockTime: null,
+        blockhash: 'DNZV',
+      });
+
+      await expect(
+        firstValueFrom(controller.getFinalizedBlock()),
+      ).resolves.toEqual({
+        blockNumber: '361000000',
+        date: '1970-01-01T00:00:00.000Z',
+        hash: 'DNZV',
+      });
+    });
   });
 });

@@ -2,14 +2,11 @@ import { NestApplication, NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger, VersioningType } from '@nestjs/common';
-import { NestApplicationOptions } from '@nestjs/common/interfaces/nest-application-options.interface';
 import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { WsAdapter } from '@nestjs/platform-ws';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    cors: false, // Only disable CORS locally
-  } as NestApplicationOptions);
+  const app = await NestFactory.create(AppModule);
 
   const logger = new Logger(NestApplication.name);
 
@@ -19,19 +16,19 @@ async function bootstrap() {
       'Examples of integrating Web3 SDK/APIs into NestJS applications.',
     )
     .setVersion('1.0')
-    .addTag('reap, peaq, wormhole, sdk, web3, nestjs')
+    .addTag('ethers, solkit, bitcoin, peaq, wormhole, reap, web3, nestjs')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
   logger.log(`Swagger Open API docs enabled: ${config.info.title}`);
 
-  //TODO only enable this is local an dev envs
+  // Origins allowed to load the HTML clients in client/ (the app itself and
+  // the WebStorm built-in server). Restrict further outside local development.
   app.enableCors({
     origin: [
       'http://localhost:3000',
       'http://localhost:63343',
       'http://localhost:63342',
-      'http://localhost:63342/nestjs-typeorm-full-example/client/src/mock-sse.html',
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

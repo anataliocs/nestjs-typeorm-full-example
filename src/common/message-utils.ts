@@ -1,44 +1,32 @@
 import { WebSocketSubscribeDto } from './dto/websocket-subscribe.dto';
 import { of } from 'rxjs';
 import { WsResponse } from '@nestjs/websockets';
+import { IndexedBlock } from './block-stream';
 
 export type WsError = {
   message: string;
 };
 
-/**
- * Build SSE Response `MessageEvent` object setting `data` to the return value
- * of the `sdkFunction` wrapper around an ethers SDK function.
- * `DataType` generic indicates the DTO type to be returned.
- *
- * @returns  `Promise<MessageEvent<DataType>>`
- */
-export async function buildMessageEvent<DataType>(
-  n: number,
-  sdkFunction: () => Promise<DataType>,
-): Promise<MessageEvent<DataType>> {
+/** SSE `MessageEvent` for an indexed block; `id` is the block height (sequential). */
+export function toMessageEvent<DataType>({
+  height,
+  block,
+}: IndexedBlock<DataType>): MessageEvent<DataType> {
   return {
     type: 'message',
-    id: n,
-    data: await sdkFunction(),
+    id: height,
+    data: block,
     retry: 0,
   } as unknown as MessageEvent<DataType>;
 }
 
-/**
- * Build Websocket Response `WsResponse` object setting `data` to the return value
- * of the `sdkFunction` wrapper around an ethers SDK function.
- * `DataType` generic indicates the DTO type to be returned.
- *
- * @returns  `Promise<WsResponse<DataType>>`
- */
-export async function buildWsResponse<DataType>(
-  n: number,
-  sdkFunction: () => Promise<DataType>,
-): Promise<WsResponse<DataType>> {
+/** WebSocket `WsResponse` for an indexed block. */
+export function toWsResponse<DataType>({
+  block,
+}: IndexedBlock<DataType>): WsResponse<DataType> {
   return {
     type: 'events',
-    data: await sdkFunction(),
+    data: block,
   } as unknown as WsResponse<DataType>;
 }
 

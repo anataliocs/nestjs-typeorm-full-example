@@ -1,0 +1,26 @@
+### GET request for Bitcoin server status
+GET {{host}}/v1/bitcoin/server-status
+
+> {%
+  client.test("Get Bitcoin server status request successful", function() {
+    client.assert(response.status === 200, "Status is NOT 200");
+  });
+%}
+
+### GET request for Bitcoin latest block number
+GET {{host}}/v1/bitcoin/block-number
+
+> {%
+  client.test("Get Bitcoin latest block number request successful", function() {
+    client.assert(response.status === 200, "Status is NOT 200");
+  });
+%}
+
+### GET request for Bitcoin finalized block (6 confirmations)
+GET {{host}}/v1/bitcoin/finalized-block
+
+> {%
+  client.test("Get Bitcoin finalized block request successful", function() {
+    client.assert(response.status === 200, "Status is NOT 200");
+  });
+%}

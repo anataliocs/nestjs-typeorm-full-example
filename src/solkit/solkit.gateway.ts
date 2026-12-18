@@ -11,11 +11,15 @@ import {
 } from '@nestjs/websockets';
 import { Logger, ValidationPipe } from '@nestjs/common';
 
-import { distinct, interval, mergeMap, Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { Server } from 'ws';
 import { WebSocketSubscribeDto } from '../common/dto/websocket-subscribe.dto';
 import { IncomingMessage } from 'node:http';
-import { errorMsgWsResponse, WsError } from '../common/message-utils';
+import {
+  errorMsgWsResponse,
+  toWsResponse,
+  WsError,
+} from '../common/message-utils';
 import { SolkitService } from './solkit.service';
 import { SolanaBlockNumber } from './dto/solana-block-number';
 import { SolanaFinalizedBlock } from './dto/solana-finalized-block';
@@ -52,16 +56,18 @@ export class SolkitGateway
     }
   }
 
-  private finalizedBlocksStream() {
-    return interval(5000)
-      .pipe(mergeMap(this.solkitService.finalizedBlocksStreamForWebsocket()))
-      .pipe(distinct(({ data }) => data.blockNumber));
+  private finalizedBlocksStream(): Observable<
+    WsResponse<SolanaFinalizedBlock>
+  > {
+    return this.solkitService
+      .finalizedBlocksStream()
+      .pipe(map(toWsResponse<SolanaFinalizedBlock>));
   }
 
-  private newBlocksStream() {
-    return interval(5000)
-      .pipe(mergeMap(this.solkitService.newBlocksStreamForWebsocket()))
-      .pipe(distinct(({ data }) => data.blockNumber));
+  private newBlocksStream(): Observable<WsResponse<SolanaBlockNumber>> {
+    return this.solkitService
+      .newBlocksStream()
+      .pipe(map(toWsResponse<SolanaBlockNumber>));
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

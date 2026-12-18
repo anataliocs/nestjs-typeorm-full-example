@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Sdk } from '@peaq-network/sdk';
-import { CreateInstanceOptions } from '@peaq-network/sdk/src/types/common';
+import type { Options } from '@peaq-network/sdk/src/types/common';
 import * as peaqSdkConfig from './peaqSdkConfig';
 import { CONFIG_OPTIONS, SdkService, SdkServiceBase } from '../sdk/sdk.common';
 
@@ -16,7 +16,7 @@ export class PeaqSdkService
   private readonly logger = new Logger(PeaqSdkService.name);
 
   private readonly _rpcServerProvider: AsyncRpcServerProvider;
-  private readonly _rpcServerUrl: string;
+  private readonly _wssServerUrl: string;
 
   constructor(
     private configService: ConfigService,
@@ -25,17 +25,17 @@ export class PeaqSdkService
   ) {
     super(`Peaq SDK Rpc Server is not initialized.`);
     // Use environment variable if set, otherwise use the value from module options
-    this._rpcServerUrl =
-      this.configService.get<string>('PEAQ_RPC_SERVER_URL') ||
-      options.rpcServerUrl;
+    this._wssServerUrl =
+      this.configService.get<string>('PEAQ_WSS_SERVER_URL') ||
+      options.wssServerUrl;
     // https://docs.peaq.xyz/sdk-reference/javascript/create-instance
+    // `createInstance` creates the Polkadot API and connects to the node.
     this._rpcServerProvider = async () =>
       await Sdk.createInstance({
-        chainType: options.chainType,
-        baseUrl: this._rpcServerUrl,
-      } as CreateInstanceOptions);
+        baseUrl: this._wssServerUrl,
+      } as Options);
 
-    this.logger.log(`Peaq SDK Rpc Server Type: ${options.chainType}`);
+    this.logger.log(`Peaq SDK Rpc Server Type: Substrate`);
   }
 
   async onModuleInit() {
@@ -43,7 +43,7 @@ export class PeaqSdkService
     await this._rpcServer.connect();
     this.connected();
     this.logger.log(
-      `Peaq SDK Rpc Server Status: ${this._rpcServerStatus} - Rpc Server URL: ${this._rpcServerUrl}`,
+      `Peaq SDK Rpc Server Status: ${this._rpcServerStatus} - Rpc Server URL: ${this._wssServerUrl}`,
     );
   }
 

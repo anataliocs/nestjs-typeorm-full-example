@@ -1,20 +1,12 @@
-export interface SolkitSdkConfig {
-  /*
-   * RPC URL used to connect to the blockchain.
-   * https://www.solanakit.com/docs/getting-started/setup#create-a-client-object
-   */
+import { StreamingSdkConfig } from '../sdk/sdk-config';
+
+export interface SolkitSdkConfig extends StreamingSdkConfig {
+  /** JSON-RPC URL. Env: `SOLKIT_RPC_SERVER_URL`. @see https://www.solanakit.com/docs/getting-started/setup */
   rpcServerUrl: string;
-
-  /*
-   * WSS URL used to subscribe to the blockchain.
-   * https://www.solanakit.com/docs/getting-started/setup#create-a-client-object
-   */
+  /** PubSub WebSocket URL. Env: `SOLKIT_WS_SERVER_URL`. */
   wsServerUrl: string;
-  /*
-   * TODO
-   * Example: TODO
-   */
+  /** Label for logs. */
   network: string;
-
+  /** Prefix for the API key (`SOLKIT_RPC_API_KEY`), e.g. `?api-key=`. Env: `SOLKIT_RPC_PROVIDER_KEY_PREFIX`. */
   providerKeyPrefix: string;
 }

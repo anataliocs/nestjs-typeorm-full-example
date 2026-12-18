@@ -1,25 +1,29 @@
 import { Controller, Sse } from '@nestjs/common';
 import { SolkitService } from './solkit.service';
-import { distinct, interval, mergeMap, Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { SolanaBlockNumber } from './dto/solana-block-number';
+import { SolanaFinalizedBlock } from './dto/solana-finalized-block';
+import { toMessageEvent } from '../common/message-utils';
 
 @Controller('/solkit/sse')
 class SolkitSseController {
   constructor(private readonly solkitService: SolkitService) {}
 
+  /** Every new finalized block height, in order. Event `id` is the height. */
   @Sse('/block-number')
   newBlocks(): Observable<MessageEvent<SolanaBlockNumber>> {
-    return interval(5000)
-      .pipe(mergeMap(this.solkitService.subscribeToNewBlockNumbersForSse()))
-      .pipe(distinct(({ data }) => data.blockNumber));
+    return this.solkitService
+      .newBlocksStream()
+      .pipe(map(toMessageEvent<SolanaBlockNumber>));
   }
 
-  /*  @Sse('/finalized-blocks')
-  finalizedBlocks(): Observable<MessageEvent<FinalizedBlock>> {
-    return interval(5000)
-      .pipe(mergeMap(this.ethersService.subscribeToFinalizedBlocksForSse()))
-      .pipe(distinct(({ data }) => data.blockNumber));
-  }*/
+  /** Every newly finalized block, in order. Event `id` is the slot. */
+  @Sse('/finalized-blocks')
+  finalizedBlocks(): Observable<MessageEvent<SolanaFinalizedBlock>> {
+    return this.solkitService
+      .finalizedBlocksStream()
+      .pipe(map(toMessageEvent<SolanaFinalizedBlock>));
+  }
 }
 
 export default SolkitSseController;

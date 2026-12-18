@@ -1,7 +1,11 @@
-import { createLinkEth } from '../../../util/utils.js';
-
+/**
+ * Opens a WebSocket and appends each message (JSON + explorer link) to `#messages`.
+ * @param {string} url e.g. ws://localhost:3000
+ * @param {string} eventName Gateway subscribe event, e.g. `bitcoin-subscribe-blocks`.
+ * @param {(block: object) => HTMLAnchorElement} linkFunction Explorer link for a block.
+ */
 export class WsConnect {
-  constructor(url,eventName,linkFunction) {
+  constructor(url, eventName, linkFunction) {
     this.url = url;
     this.socket = new WebSocket(url);
     this.eventName = eventName;
@@ -28,6 +32,7 @@ export class WsConnect {
     };
   }
 
+  /** Subscribe to a topic: `block-number` or `finalized-blocks`. */
   sendMessage(topic) {
     this.socket.send(
       JSON.stringify({

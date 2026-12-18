@@ -90,4 +90,13 @@ describe('WormholeService', () => {
     expect(wormholeSdkMock).toHaveBeenCalledTimes(1);
     assertChainConfigDto(chainConfig);
   });
+
+  it('config() should return the Wormhole SDK configuration', () => {
+    const config = { api: 'https://api.testnet.wormholescan.io' };
+    jest
+      .spyOn(wormholeSdkService, 'rpcServer', 'get')
+      .mockReturnValue({ config } as never);
+
+    expect(service.config()).toBe(config);
+  });
 });

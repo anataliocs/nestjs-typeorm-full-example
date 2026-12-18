@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <script type="module" src="js/getBtcBlockByNumber.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../../../css/pico.min.css">
+  <title>bitcoinjs-lib with GraphQL: Block Query</title>
+</head>
+<body class="pico-background-pumpkin-30">
+<hgroup>
+  <header class="container-fluid pico-background-pumpkin-50">
+    <nav>
+      <ul>
+        <li><img src="../../../img/bitcoin-btc-logo-full.svg" alt="Bitcoin Logo" width="120" /></li>
+      </ul>
+      <ul>
+        <li><a href="http://127.0.0.1:3000/graphql" target="_blank">Source:
+          http://127.0.0.1:3000/graphql</a></li>
+      </ul>
+    </nav>
+    <hr />
+  </header>
+</hgroup>
+<main class="container">
+  <h4>bitcoinjs-lib with GraphQL Thin Client: Block Query</h4>
+  <p>Nest.js GraphQL API with RxJS Observables with Vanilla.js Client</p>
+
+  <div class="grid">
+    <div>
+      <article>
+        <strong>GraphQL Query - Get Bitcoin Block by Number (height)</strong>
+        <p>
+          <label for="blockNumber">Block Number:</label>
+          <input type="number" id="blockNumber" name="blockNumber" min="0" step="1"
+                 placeholder="Enter block height (e.g., 840000)" value="0">
+          <small id="blockNumber-hint">Defaults to the latest finalized block (6 confirmations).</small>
+        </p>
+        <article id="messages"></article>
+      </article>
+      <button id="get-block-by-number-button"
+              title="Query block by number">
+        Query Block
+      </button>
+    </div>
+    <div></div>
+  </div>
+</main>
+<footer class="container-fluid">
+  <hr />
+  <article>GraphQL Thin Client Demo</article>
+</footer>
+</body>
+</html>

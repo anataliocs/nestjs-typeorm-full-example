@@ -1,14 +1,8 @@
-import { ChainType } from '@peaq-network/sdk/src/types/common';
-
 export interface PeaqSdkConfig {
-  /*
-   * RPC/WSS URL used to connect to the blockchain.
-   * https://docs.peaq.xyz/build/getting-started/connecting-to-peaq
+  /**
+   * Substrate node WebSocket URL (`ws://` or `wss://`; the SDK uses Polkadot's
+   * `WsProvider`). Env `PEAQ_WSS_SERVER_URL` overrides it.
+   * @see https://docs.peaq.xyz/build/getting-started/connecting-to-peaq
    */
-  rpcServerUrl: string;
-  /*
-   * EVM or Substrate transactions (defaults to Substrate).
-   * Example: Sdk.ChainType.EVM
-   */
-  chainType: ChainType;
+  wssServerUrl: string;
 }

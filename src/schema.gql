@@ -24,7 +24,24 @@ type SolanaBlock {
   transactionCount: Float!
 }
 
+"""Bitcoin Block"""
+type BitcoinBlock {
+  """Block height"""
+  blockNumber: ID!
+
+  """Block header time (ISO 8601, UTC)"""
+  creationDate: String!
+
+  """Block hash (hex, RPC byte order)"""
+  hash: String!
+
+  """Block header nonce (uint32)"""
+  nonce: Float!
+  transactionCount: Int!
+}
+
 type Query {
   getBlockByNumber(blockNumber: Float!): Block!
   getSolanaBlockByNumber(blockNumber: String!): SolanaBlock!
+  getBitcoinBlockByNumber(blockNumber: Int!): BitcoinBlock
 }

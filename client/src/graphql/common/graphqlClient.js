@@ -1,3 +1,4 @@
+/** POST a GraphQL query with a `blockNumber` variable to the app. */
 export async function graphQLRequest(query, blockNumber) {
   const res = await fetch('http://127.0.0.1:3000/graphql', {
     method: 'POST',
@@ -16,6 +17,7 @@ export async function graphQLRequest(query, blockNumber) {
   return json;
 }
 
+/** Append errors to `#messages`. */
 export function displayGraphQLErrors(errors) {
   const errorMessage = document.createElement('div');
   errorMessage.style.color = 'red';
@@ -26,6 +28,7 @@ export function displayGraphQLErrors(errors) {
   document.querySelector('#messages').appendChild(errorMessage);
 }
 
+/** Append a block (JSON) and its explorer link to `#messages`. */
 export function displayResults(block, link) {
   const message = document.createElement('div');
 
@@ -35,5 +38,13 @@ export function displayResults(block, link) {
   message.appendChild(link);
   message.appendChild(document.createElement('hr'));
 
+  document.querySelector('#messages').appendChild(message);
+}
+
+/** Append a text message to `#messages`. */
+export function displayMessage(text) {
+  const message = document.createElement('div');
+  message.appendChild(document.createTextNode(text));
+  message.appendChild(document.createElement('hr'));
   document.querySelector('#messages').appendChild(message);
 }

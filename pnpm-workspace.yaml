@@ -12,5 +12,17 @@ onlyBuiltDependencies:
   - unrs-resolver
   - utf-8-validate
 
+# Pins for versions available on the sandbox npm mirror.
+# @injectivelabs/sdk-ts@1.16.27 (via @wormhole-foundation/sdk-cosmwasm-ibc) is not
+# published on the mirror; 1.16.38 is the nearest available patch release.
 overrides:
-  foundryanvil-testcontainers-nodejs: link:../../Library/pnpm/global/5/node_modules/foundryanvil-testcontainers-nodejs
+  '@injectivelabs/sdk-ts': 1.16.38
+  # @peaq-network/sdk@0.7.2 pins @polkadot/util@13.0.2 while @polkadot/api@12.4.2
+  # accepts ^13.0.2; a single copy avoids Polkadot's duplicate-instance errors.
+  '@polkadot/util': 13.0.2
+
+peerDependencyRules:
+  allowedVersions:
+    # @peaq-network/sdk@0.7.2 declares a peer on @peaq-network/types@0.7.2,
+    # which is not published; 0.7.1 is the latest available release.
+    '@peaq-network/sdk>@peaq-network/types': 0.7.1

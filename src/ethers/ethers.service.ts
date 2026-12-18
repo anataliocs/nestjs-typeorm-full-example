@@ -1,32 +1,70 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EthersSdkService } from '../etherssdk/ethers.sdk.service';
 import { from, Observable } from 'rxjs';
-import { WsResponse } from '@nestjs/websockets';
+import { Block as EthersBlock } from 'ethers';
 import { FinalizedBlock } from './dto/finalized-block';
 import { BlockNumber } from './dto/block-number';
 import { Block } from './models/block';
-import { buildMessageEvent, buildWsResponse } from '../common/message-utils';
+import {
+  BlockNotAvailableError,
+  createBlockStream,
+  IndexedBlock,
+  shareLatest,
+} from '../common/block-stream';
+import { streamPolling } from '../sdk/block-polling';
+
+const toFinalizedBlock = (block: EthersBlock): FinalizedBlock =>
+  ({
+    blockNumber: block.number,
+    date: block.date ?? '',
+    hash: block.hash ?? '',
+  }) as FinalizedBlock;
 
 @Injectable()
 export class EthersService {
   private readonly logger = new Logger(EthersService.name);
 
-  constructor(private readonly ethersSdkService: EthersSdkService) {}
+  private readonly newBlocks$: Observable<IndexedBlock<BlockNumber>>;
+  private readonly finalizedBlocks$: Observable<IndexedBlock<FinalizedBlock>>;
 
-  /**
-   * SDK Wrapper around `ethersSdkService.getBlockNumber()` to transform
-   * the returned `number` to `BlockNumber` DTO for use in WebSockets, SSE and REST.
-   */
+  constructor(private readonly ethersSdkService: EthersSdkService) {
+    this.newBlocks$ = createBlockStream<BlockNumber>({
+      name: 'ethers:blocks',
+      logger: this.logger,
+      polling: streamPolling(ethersSdkService.polling, 'blocks'),
+      fetchHead: () => ethersSdkService.getBlockNumber(),
+      fetchBlock: (height) => Promise.resolve({ blockNumber: height }),
+    }).pipe(shareLatest());
+
+    // The head poll already fetches the finalized block; reuse it.
+    let finalizedHead: EthersBlock | null = null;
+    this.finalizedBlocks$ = createBlockStream<FinalizedBlock>({
+      name: 'ethers:finalized',
+      logger: this.logger,
+      polling: streamPolling(ethersSdkService.polling, 'finalized'),
+      fetchHead: async () => {
+        finalizedHead = await ethersSdkService.getFinalizedBlock();
+        return finalizedHead?.number ?? null;
+      },
+      fetchBlock: async (height) => {
+        const block =
+          finalizedHead?.number === height
+            ? finalizedHead
+            : await ethersSdkService.getBlock(height);
+        if (block === null) throw new BlockNotAvailableError(height);
+        return toFinalizedBlock(block);
+      },
+    }).pipe(shareLatest());
+  }
+
+  /** Latest block number as a `BlockNumber` DTO. */
   readonly _getBlockNumberJson: () => Promise<BlockNumber> =
     async (): Promise<BlockNumber> =>
       ({
         blockNumber: await this.ethersSdkService.getBlockNumber(),
       }) as BlockNumber;
 
-  /**
-   * SDK Wrapper around `ethersSdkService.getFinalizedBlock()` to transform
-   * the returned `BlockOrNull` to `FinalizedBlock` DTO for use in WebSockets, SSE and REST.
-   */
+  /** Latest finalized block as a `FinalizedBlock` DTO; `{}` if there is none. */
   readonly _getFinalizedBlocksJson: () => Promise<FinalizedBlock> =
     async (): Promise<FinalizedBlock> => {
       const blockOrNull = await this.ethersSdkService.getFinalizedBlock();
@@ -34,19 +72,10 @@ export class EthersService {
         return {} as FinalizedBlock;
       }
 
-      return {
-        blockNumber: blockOrNull.number,
-        date: blockOrNull.date ?? '',
-        hash: blockOrNull.hash ?? '',
-      } as FinalizedBlock;
+      return toFinalizedBlock(blockOrNull);
     };
 
-  /**
-   * SDK Wrapper around `ethersSdkService.getBlock(blockNumber)` to transform
-   * the returned `BlockOrNull` to `Block` GraphQL Model.
-   *
-   * Returns `{}` if ethers SDK returns `null` for the block.
-   */
+  /** Block by number as a `Block` GraphQL model; `{}` if it does not exist. */
   readonly _getBlockByNumberGraphQL = async (blockNumber: number) => {
     const blockOrNull = await this.ethersSdkService.getBlock(blockNumber);
     return blockOrNull === null
@@ -60,9 +89,7 @@ export class EthersService {
         } as Block);
   };
 
-  /**
-   * For REST API controller. RPC Node connection status.
-   */
+  /** REST: RPC provider connection status. */
   serverStatusForApi(): string {
     const rpcServerStatus = this.ethersSdkService.rpcServerStatus;
     this.logger.log(`Ethers SDK Server Status: ${rpcServerStatus}`);
@@ -70,78 +97,28 @@ export class EthersService {
     return rpcServerStatus;
   }
 
-  /**
-   * For REST API controller.  Latest block number.
-   */
+  /** REST: latest block number. */
   blockNumberForApi(): Observable<BlockNumber> {
     return from(this._getBlockNumberJson());
   }
 
-  /**
-   * For REST API controller.  Latest finalized block details.
-   */
+  /** REST: latest finalized block. */
   finalizedBlockForApi(): Observable<FinalizedBlock> {
     return from(this._getFinalizedBlocksJson());
   }
 
-  /**
-   * For GraphQL resolver.  Return block details by number.
-   *
-   * @param blockNumber  Block number to retrieve details for.
-   */
+  /** GraphQL: block details by number. */
   getBlockByNumberForGraphQL(blockNumber: number): Observable<Block> {
     return from(this._getBlockByNumberGraphQL(blockNumber));
   }
 
-  /**
-   * For use by `Gateway` to emit a stream of Websocket response DTOs.
-   * Converts raw `Promise<WsResponse<BlockNumber>>` to `Observable<WsResponse<BlockNumber>>`
-   *
-   * @returns  `Observable<WsResponse<BlockNumber>`
-   */
-  newBlocksStreamForWebsocket(): (
-    n: number,
-  ) => Observable<WsResponse<BlockNumber>> {
-    return (n: number): Observable<WsResponse<BlockNumber>> =>
-      from(buildWsResponse<BlockNumber>(n, this._getBlockNumberJson));
+  /** SSE/WebSocket: every new block number, in order (shared). */
+  newBlocksStream(): Observable<IndexedBlock<BlockNumber>> {
+    return this.newBlocks$;
   }
 
-  /**
-   * For use by `Gateway` to emit a stream of Websocket response DTOs.
-   * Convert `Promise<WsResponse<FinalizedBlock>>` to `Observable<WsResponse<FinalizedBlock>>`
-   *
-   * @returns  `Observable<WsResponse<FinalizedBlock>`
-   */
-  finalizedBlocksStreamForWebsocket(): (
-    n: number,
-  ) => Observable<WsResponse<FinalizedBlock>> {
-    return (n: number): Observable<WsResponse<FinalizedBlock>> =>
-      from(buildWsResponse<FinalizedBlock>(n, this._getFinalizedBlocksJson));
-  }
-
-  /**
-   * For use by SSE Controller to emit a stream of Websocket response DTOs.
-   * Convert `Promise<MessageEvent<BlockNumber>>` to `Observable<MessageEvent<BlockNumber>>`
-   *
-   * @returns  `Observable<MessageEvent<BlockNumber>`
-   */
-  subscribeToNewBlocksForSse(): (
-    n: number,
-  ) => Observable<MessageEvent<BlockNumber>> {
-    return (n: number): Observable<MessageEvent<BlockNumber>> =>
-      from(buildMessageEvent<BlockNumber>(n, this._getBlockNumberJson));
-  }
-
-  /**
-   * For use by SSE Controller to emit a stream of Websocket response DTOs.
-   * Convert `Promise<MessageEvent<FinalizedBlock>>` to `Observable<MessageEvent<FinalizedBlock>>`
-   *
-   * @returns  `Observable<MessageEvent<FinalizedBlock>`
-   */
-  subscribeToFinalizedBlocksForSse(): (
-    n: number,
-  ) => Observable<MessageEvent<FinalizedBlock>> {
-    return (n: number): Observable<MessageEvent<FinalizedBlock>> =>
-      from(buildMessageEvent<FinalizedBlock>(n, this._getFinalizedBlocksJson));
+  /** SSE/WebSocket: every newly finalized block, in order (shared). */
+  finalizedBlocksStream(): Observable<IndexedBlock<FinalizedBlock>> {
+    return this.finalizedBlocks$;
   }
 }

@@ -1,55 +1,80 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { SolkitSdkService } from '../solkitsdk/solkit.sdk.service';
+import {
+  SolanaBlockSummary,
+  SolkitSdkService,
+} from '../solkitsdk/solkit.sdk.service';
 import { from, Observable } from 'rxjs';
 import { SolanaBlockNumber } from './dto/solana-block-number';
 import { SolanaBlock } from './model/solana-block';
 import { UnixTimestamp } from '@solana/kit';
 import { SolanaFinalizedBlock } from './dto/solana-finalized-block';
-import { buildMessageEvent, buildWsResponse } from '../common/message-utils';
-import { WsResponse } from '@nestjs/websockets';
+import {
+  createBlockStream,
+  IndexedBlock,
+  shareLatest,
+} from '../common/block-stream';
+import { streamPolling } from '../sdk/block-polling';
 
 @Injectable()
 export class SolkitService {
   private readonly logger = new Logger(SolkitService.name);
 
-  constructor(private readonly solkitSdkService: SolkitSdkService) {}
+  private readonly newBlocks$: Observable<IndexedBlock<SolanaBlockNumber>>;
+  private readonly finalizedBlocks$: Observable<
+    IndexedBlock<SolanaFinalizedBlock>
+  >;
 
-  /**
-   * SDK Wrapper around `solkitSdkService.getBlockNumber()` to transform
-   * the returned `number` to `SolanaBlockNumber` DTO for use in WebSockets, SSE and REST.
-   */
+  constructor(private readonly solkitSdkService: SolkitSdkService) {
+    // Block heights are contiguous: every height is emitted in order.
+    this.newBlocks$ = createBlockStream<SolanaBlockNumber>({
+      name: 'solkit:blocks',
+      logger: this.logger,
+      polling: streamPolling(solkitSdkService.polling, 'blocks'),
+      fetchHead: async () => Number(await solkitSdkService.getBlockNumber()),
+      fetchBlock: (height) => Promise.resolve({ blockNumber: String(height) }),
+    }).pipe(shareLatest());
+
+    // Indexed by slot: skipped slots (no block) are passed over.
+    this.finalizedBlocks$ = createBlockStream<SolanaFinalizedBlock>({
+      name: 'solkit:finalized',
+      logger: this.logger,
+      polling: streamPolling(solkitSdkService.polling, 'finalized'),
+      fetchHead: async () => Number(await solkitSdkService.getFinalizedSlot()),
+      fetchBlock: async (slot) => {
+        const block = await solkitSdkService.getBlockSummary(BigInt(slot));
+        return block === null ? null : this.toFinalizedBlock(block);
+      },
+    }).pipe(shareLatest());
+  }
+
+  /** Latest finalized block height as a `SolanaBlockNumber` DTO. */
   private readonly _getBlockNumberJson: () => Promise<SolanaBlockNumber> =
     async (): Promise<SolanaBlockNumber> =>
       ({
-        blockNumber: (
-          await this.solkitSdkService.getBlockNumber().send()
-        ).toString(),
+        blockNumber: (await this.solkitSdkService.getBlockNumber()).toString(),
       }) as SolanaBlockNumber;
 
-  /**
-   * SDK Wrapper around `ethersSdkService.getFinalizedBlock()` to transform
-   * the returned `BlockOrNull` to `FinalizedBlock` DTO for use in WebSockets, SSE and REST.
-   */
+  /** Latest finalized block as a `SolanaFinalizedBlock` DTO; 404 if there is none. */
   private readonly _getFinalizedBlocksJson: () => Promise<SolanaFinalizedBlock> =
     async (): Promise<SolanaFinalizedBlock> => {
-      const finalizedBlock = await (
-        await this.solkitSdkService.getFinalizedBlock()
-      ).send();
+      const finalizedBlock = await this.solkitSdkService.getFinalizedBlock();
 
       if (finalizedBlock === null) {
         throw new NotFoundException(`Latest finalized block not found.`);
       }
 
-      return {
-        blockNumber: finalizedBlock.blockHeight?.toString() ?? '0',
-        date: this.getCreationDateIso(finalizedBlock.blockTime),
-        hash: String(finalizedBlock.blockhash ?? ''),
-      } as SolanaFinalizedBlock;
+      return this.toFinalizedBlock(finalizedBlock);
     };
 
-  /**
-   * For REST API controller. RPC Node connection status.
-   */
+  private toFinalizedBlock(block: SolanaBlockSummary): SolanaFinalizedBlock {
+    return {
+      blockNumber: block.blockHeight?.toString() ?? '0',
+      date: this.getCreationDateIso(block.blockTime),
+      hash: block.blockhash,
+    } as SolanaFinalizedBlock;
+  }
+
+  /** REST: RPC provider connection status. */
   serverStatusForApi(): string {
     const rpcServerStatus = this.solkitSdkService.rpcServerStatus;
     this.logger.log(`Solana Kit SDK Server Status: ${rpcServerStatus}`);
@@ -57,26 +82,17 @@ export class SolkitService {
     return rpcServerStatus;
   }
 
-  /**
-   * For REST API controller.  Latest Solana block number.
-   */
+  /** REST: latest finalized block height. */
   blockNumberForApi(): Observable<SolanaBlockNumber> {
     return from(this._getBlockNumberJson());
   }
 
-  /**
-   * For REST API controller.  Latest finalized block details.
-   */
+  /** REST: latest finalized block. */
   finalizedBlockForApi(): Observable<SolanaFinalizedBlock> {
     return from(this._getFinalizedBlocksJson());
   }
 
-  /**
-   * SDK Wrapper around `solkitSdkService.getBlockByNumber(blockNumber)` to transform
-   * the returned `` to `Block` GraphQL Model.
-   *
-   * @returns a `SolanaBlock`
-   */
+  /** Block at a slot as a `SolanaBlock` GraphQL model; 404 if there is none. */
   readonly getBlockByNumberFromSdk = async (
     blockNumber: string,
   ): Promise<SolanaBlock> => {
@@ -99,77 +115,24 @@ export class SolkitService {
     } as SolanaBlock;
   };
 
-  private getCreationDateIso(solkitBlockTime: UnixTimestamp) {
+  private getCreationDateIso(solkitBlockTime: UnixTimestamp | null) {
     return solkitBlockTime != null
       ? new Date(Number(solkitBlockTime) * 1000).toISOString()
       : new Date(0).toISOString();
   }
 
-  /**
-   * For GraphQL resolver.  Return block details by number.
-   *
-   * @param blockNumber  Block number to retrieve details for.
-   */
+  /** GraphQL: block details by number. */
   getBlockByNumberForGraphQL(blockNumber: string): Observable<SolanaBlock> {
     return from(this.getBlockByNumberFromSdk(blockNumber));
   }
 
-  /**
-   * For use by SSE Controller to emit a stream of Websocket response DTOs.
-   * Convert `Promise<MessageEvent<SolanaBlockNumber>>` to `Observable<MessageEvent<SolanaBlockNumber>>`
-   *
-   * @returns  `Observable<MessageEvent<BlockNumber>`
-   */
-  subscribeToNewBlockNumbersForSse(): (
-    n: number,
-  ) => Observable<MessageEvent<SolanaBlockNumber>> {
-    return (n: number): Observable<MessageEvent<SolanaBlockNumber>> =>
-      from(buildMessageEvent<SolanaBlockNumber>(n, this._getBlockNumberJson));
+  /** SSE/WebSocket: every new finalized block height, in order (shared). */
+  newBlocksStream(): Observable<IndexedBlock<SolanaBlockNumber>> {
+    return this.newBlocks$;
   }
 
-  /**
-   * For use by SSE Controller to emit a stream of Websocket response DTOs.
-   * Convert `Promise<MessageEvent<SolanaFinalizedBlock>>` to `Observable<MessageEvent<SolanaFinalizedBlock>>`
-   *
-   * @returns  `Observable<MessageEvent<SolanaFinalizedBlock>`
-   */
-  subscribeToFinalizedBlocksForSse(): (
-    n: number,
-  ) => Observable<MessageEvent<SolanaFinalizedBlock>> {
-    return (n: number): Observable<MessageEvent<SolanaFinalizedBlock>> =>
-      from(
-        buildMessageEvent<SolanaFinalizedBlock>(
-          n,
-          this._getFinalizedBlocksJson,
-        ),
-      );
-  }
-
-  /**
-   * For use by `Gateway` to emit a stream of Websocket response DTOs.
-   * Converts raw `Promise<WsResponse<SolanaBlockNumber>>` to `Observable<WsResponse<SolanaBlockNumber>>`
-   *
-   * @returns  `Observable<WsResponse<SolanaBlockNumber>`
-   */
-  newBlocksStreamForWebsocket(): (
-    n: number,
-  ) => Observable<WsResponse<SolanaBlockNumber>> {
-    return (n: number): Observable<WsResponse<SolanaBlockNumber>> =>
-      from(buildWsResponse<SolanaBlockNumber>(n, this._getBlockNumberJson));
-  }
-
-  /**
-   * For use by `Gateway` to emit a stream of Websocket response DTOs.
-   * Convert `Promise<WsResponse<SolanaFinalizedBlock>>` to `Observable<WsResponse<SolanaFinalizedBlock>>`
-   *
-   * @returns  `Observable<WsResponse<SolanaFinalizedBlock>`
-   */
-  finalizedBlocksStreamForWebsocket(): (
-    n: number,
-  ) => Observable<WsResponse<SolanaFinalizedBlock>> {
-    return (n: number): Observable<WsResponse<SolanaFinalizedBlock>> =>
-      from(
-        buildWsResponse<SolanaFinalizedBlock>(n, this._getFinalizedBlocksJson),
-      );
+  /** SSE/WebSocket: every newly finalized block, by slot, in order (shared). */
+  finalizedBlocksStream(): Observable<IndexedBlock<SolanaFinalizedBlock>> {
+    return this.finalizedBlocks$;
   }
 }
