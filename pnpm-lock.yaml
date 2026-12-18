@@ -137,8 +137,8 @@ importers:
         specifier: ^9.19.0
         version: 9.38.0
       '@hellaweb3/foundryanvil-testcontainers-nodejs':
-        specifier: ^0.7.2
-        version: 0.7.2(bare-buffer@3.7.4)(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10)
+        specifier: ^0.7.3
+        version: 0.7.3(bare-buffer@3.7.4)(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10)
       '@hellaweb3/wiremock-testcontainers-nodejs':
         specifier: ^0.6.1
         version: 0.6.1(bare-buffer@3.7.4)
@@ -872,8 +872,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  '@hellaweb3/foundryanvil-testcontainers-nodejs@0.7.2':
-    resolution: {integrity: sha512-sGCpgbWnvgSLW1UguZ+L0p3Ss9yr13wJ16VW2m7NRYDKkIt8v5oJpd0bLhggsl/CQgyV8RAHG1pCBdjZ2NyTCg==}
+  '@hellaweb3/foundryanvil-testcontainers-nodejs@0.7.3':
+    resolution: {integrity: sha512-ShtngDxH0MuY5OUJYdsxLxSP17f8O0hKOslChnkL8t3AAsuae39Wy8OQ+IM68e1D+Z/5j+p6kmy9BQXPw8ccWA==}
     engines: {node: '>=22'}
 
   '@hellaweb3/wiremock-testcontainers-nodejs@0.6.1':
@@ -7357,7 +7357,7 @@ snapshots:
       protobufjs: 7.5.6
       yargs: 17.7.2
 
-  '@hellaweb3/foundryanvil-testcontainers-nodejs@0.7.2(bare-buffer@3.7.4)(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10)':
+  '@hellaweb3/foundryanvil-testcontainers-nodejs@0.7.3(bare-buffer@3.7.4)(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:
       testcontainers: 12.2.3(bare-buffer@3.7.4)
       viem: 2.58.8(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10)
