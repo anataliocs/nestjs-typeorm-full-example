@@ -12,6 +12,7 @@
 [![Ethereum](https://img.shields.io/badge/Ethereum-3C3C3D?logo=ethereum&logoColor=white)](https://ethereum.org/)
 [![Solana](https://img.shields.io/badge/Solana-9945FF?logo=solana&logoColor=fff)](https://solana.com/)
 [![Bitcoin](https://img.shields.io/badge/Bitcoin-F7931A?logo=bitcoin&logoColor=white)](https://bitcoin.org/)
+[![ethereum.org Dev Tool](https://img.shields.io/badge/ethereum.org-Official%20Dev%20Tool-3C3C3D?logo=ethereum&logoColor=white)](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/)
 
 <a href="https://github.com/anataliocs/nestjs-typeorm-full-example/actions/workflows/pnpm-check.yml">
     <img alt="Build+Test Status" src="https://github.com/anataliocs/nestjs-typeorm-full-example/actions/workflows/pnpm-check.yml/badge.svg">
@@ -35,6 +36,9 @@
 Example of a **NestJS** application with **PostgreSQL** and **Axios** integrating into multiple Web3 SDKs to demonstrate
 how to handle complex integration scenarios where you are building on multiple chains and APIs including Ethereum,
 Solana and Bitcoin.
+
+> 🛠️ **Foundry Anvil Testcontainers**, used for Ethereum integration testing in this project, is an
+> [officially supported developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/).
 
 This project modularizes popular Web3 SDKs, handles the lifecycle management, abstracts away complexity, adds
 configuration mgmt and exposes simplified interfaces in **REST API**, **GraphQL**, **Websocket** and **SSE(Server-Sent
@@ -180,7 +184,8 @@ Endpoints and ultra light-weight clients for consuming data.
 - [Swagger](https://swagger.io/)
 - [Typescript](https://www.typescriptlang.org/)
 - [Endor CLI](https://docs.endor.dev/cli/)
-- [Foundry Anvil Testcontainers](https://www.npmjs.com/package/@hellaweb3/foundryanvil-testcontainers-nodejs)
+- [Foundry Anvil Testcontainers](https://www.npmjs.com/package/@hellaweb3/foundryanvil-testcontainers-nodejs) — an
+  [officially supported developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/)
 
 **The SDKs used in this example:**
 
