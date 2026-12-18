@@ -185,7 +185,7 @@ Endpoints and ultra light-weight clients for consuming data.
 - [Typescript](https://www.typescriptlang.org/)
 - [Endor CLI](https://docs.endor.dev/cli/)
 - [Foundry Anvil Testcontainers](https://www.npmjs.com/package/@hellaweb3/foundryanvil-testcontainers-nodejs) — an
-  [officially supported developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/)
+  [officially listed developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/)
 
 **The SDKs used in this example:**
 
