@@ -38,7 +38,7 @@ how to handle complex integration scenarios where you are building on multiple c
 Solana and Bitcoin.
 
 > 🛠️ **Foundry Anvil Testcontainers**, used for Ethereum integration testing in this project, is an
-> [officially supported developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/).
+> [officially listed developer tool on ethereum.org](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/).
 
 This project modularizes popular Web3 SDKs, handles the lifecycle management, abstracts away complexity, adds
 configuration mgmt and exposes simplified interfaces in **REST API**, **GraphQL**, **Websocket** and **SSE(Server-Sent
