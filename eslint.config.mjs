@@ -1,6 +1,7 @@
 // @ts-check
 import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import sonarjs from 'eslint-plugin-sonarjs';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -11,6 +12,7 @@ export default tseslint.config(
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
+  sonarjs.configs.recommended,
   eslintPluginPrettierRecommended,
   {
     languageOptions: {
@@ -29,7 +31,23 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'warn'
+      '@typescript-eslint/no-unsafe-argument': 'warn',
+      // Trusts declared types over runtime values, so it flags defensive
+      // null/undefined guards (e.g. on Object.entries values) as dead code.
+      'sonarjs/different-types-comparison': 'off',
+      // Surface, but don't fail on: deprecated upstream types (e.g. Solana's
+      // TransactionStatus, still in the RPC shape) and TODO comments.
+      'sonarjs/deprecation': 'warn',
+      'sonarjs/todo-tag': 'warn',
+    },
+  },
+  {
+    // Fake RPC nodes in specs dispatch on method name and return mixed types.
+    files: ['**/*.spec.ts', '**/__testutil__/**/*.ts'],
+    rules: {
+      'sonarjs/function-return-type': 'off',
+      // Counts the declared params of typed callbacks, not their type's arity.
+      'sonarjs/no-extra-arguments': 'off',
     },
   },
 );

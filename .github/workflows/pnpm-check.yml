@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run pnpm check
+      - name: Lint (ESLint + SonarJS)
+        run: pnpm lint:ci
+
+      - name: Build and test
         run: pnpm test:ci
 

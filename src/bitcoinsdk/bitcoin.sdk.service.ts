@@ -9,7 +9,11 @@ import {
   RPC_INVALID_PARAMETER,
 } from './bitcoin.rpc.client';
 import { RpcProvider, RpcProviderPool } from '../sdk/rpc-provider-pool';
-import { redactUrl, resolveRpcResilience } from '../sdk/rpc-resilience';
+import {
+  providerLabel,
+  redactUrl,
+  resolveRpcResilience,
+} from '../sdk/rpc-resilience';
 import {
   NetworkPollingConfig,
   resolveNetworkPolling,
@@ -114,7 +118,7 @@ export class BitcoinSdkService
       }
       return {
         // Only the origin is logged: path/query/credentials may contain secrets.
-        name: `${i === 0 ? 'primary' : `fallback-${i}`} (${redactUrl(url)})`,
+        name: `${providerLabel(i)} (${redactUrl(url)})`,
         client: new BitcoinRpcClient(url, resilience.timeoutMs),
       };
     });

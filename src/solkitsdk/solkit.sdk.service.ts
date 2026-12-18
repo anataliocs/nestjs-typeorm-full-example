@@ -18,7 +18,11 @@ import {
   UnixTimestamp,
 } from '@solana/kit';
 import { RpcProvider, RpcProviderPool } from '../sdk/rpc-provider-pool';
-import { redactUrl, resolveRpcResilience } from '../sdk/rpc-resilience';
+import {
+  providerLabel,
+  redactUrl,
+  resolveRpcResilience,
+} from '../sdk/rpc-resilience';
 import {
   NetworkPollingConfig,
   resolveNetworkPolling,
@@ -93,7 +97,7 @@ export class SolkitSdkService
       ...(options.fallbackRpcServerUrls ?? []),
     ];
     const providers: RpcProvider<Rpc<SolanaRpcApi>>[] = urls.map((url, i) => ({
-      name: `${i === 0 ? 'primary' : `fallback-${i}`} (${redactUrl(url)})`,
+      name: `${providerLabel(i)} (${redactUrl(url)})`,
       client: createSolanaRpc(url),
     }));
     this._rpcServer = new RpcProviderPool(providers, resilience, {

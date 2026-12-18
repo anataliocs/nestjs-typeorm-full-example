@@ -7,7 +7,11 @@ import {
   RpcProvider,
   RpcProviderPool,
 } from '../sdk/rpc-provider-pool';
-import { redactUrl, resolveRpcResilience } from '../sdk/rpc-resilience';
+import {
+  providerLabel,
+  redactUrl,
+  resolveRpcResilience,
+} from '../sdk/rpc-resilience';
 import {
   NetworkPollingConfig,
   resolveNetworkPolling,
@@ -118,7 +122,7 @@ export class EthersSdkService
       ...(options.fallbackRpcServerUrls ?? []),
     ];
     const providers: RpcProvider<EthersRpcEndpoint>[] = urls.map((url, i) => ({
-      name: `${i === 0 ? 'primary' : `fallback-${i}`} (${redactUrl(url)})`,
+      name: `${providerLabel(i)} (${redactUrl(url)})`,
       client: new EthersRpcEndpoint(url, resilience.timeoutMs),
     }));
     this._rpcServer = new RpcProviderPool(providers, resilience, {

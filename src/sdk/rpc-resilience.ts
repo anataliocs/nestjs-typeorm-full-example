@@ -51,6 +51,8 @@ export function resolveRpcResilience(
   if (!Number.isSafeInteger(config.timeoutMs) || config.timeoutMs <= 0) {
     throw new Error('RPC timeoutMs must be a positive integer.');
   }
+  // Negated on purpose so NaN is rejected too.
+  // eslint-disable-next-line sonarjs/no-inverted-boolean-check
   if (!(config.backoffMultiplier >= 1)) {
     throw new Error('RPC backoffMultiplier must be >= 1.');
   }
@@ -138,4 +140,9 @@ export function redactUrl(url: string): string {
   } catch {
     return '<invalid url>';
   }
+}
+
+/** Provider name by pool position: `primary`, then `fallback-1`, `fallback-2`, ... */
+export function providerLabel(index: number): string {
+  return index === 0 ? 'primary' : `fallback-${index}`;
 }

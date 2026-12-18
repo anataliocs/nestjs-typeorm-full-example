@@ -131,16 +131,13 @@ export function mockAxiosPostResponseByUrl(
   url: string,
   body: object,
 ): Observable<AxiosResponse<ExpectedDtoTypes, any, StandardHeaders>> {
-  switch (url) {
-    case 'cards':
-      if (body !== null)
-        return of(
-          successfulResponse<CreateCardResponseDto>(mockCreateCardResponseDto),
-        );
-      else throw new Error('Invalid body type');
-    default:
-      return of(successfulResponse<AccountBalanceDto>(mockAccountDataDto));
+  if (url === 'cards') {
+    if (body === null) throw new Error('Invalid body type');
+    return of(
+      successfulResponse<CreateCardResponseDto>(mockCreateCardResponseDto),
+    );
   }
+  return of(successfulResponse<AccountBalanceDto>(mockAccountDataDto));
 }
 
 /*
