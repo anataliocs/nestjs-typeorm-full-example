@@ -1,0 +1,10 @@
+# Fail the commit if pnpm-lock.yaml is out of sync with package.json,
+# which would otherwise break `pnpm install --frozen-lockfile` in CI.
+if git diff --cached --name-only | grep -qE '(^|/)(package\.json|pnpm-workspace\.yaml)$'; then
+  if ! pnpm install --frozen-lockfile --lockfile-only --silent; then
+    echo ""
+    echo "pnpm-lock.yaml is out of date with package.json."
+    echo "Run 'pnpm install' and stage pnpm-lock.yaml, then commit again."
+    exit 1
+  fi
+fi

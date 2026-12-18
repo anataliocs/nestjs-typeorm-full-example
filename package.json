@@ -25,7 +25,8 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:ci": "nest build --builder swc --type-check && pnpm lint && jest --ci",
     "dep:audit": "node security/dependency-audit.js",
-    "check": "pnpm typecheck && pnpm build && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm build && pnpm lint && pnpm test",
+    "prepare": "husky"
   },
   "dependencies": {
     "@apollo/server": "^5.5.0",
@@ -66,8 +67,6 @@
     "ws": "^8.18.3"
   },
   "devDependencies": {
-    "@swc/cli": "^0.7.9",
-    "@swc/core": "^1.13.21",
     "@beeman/testcontainers": "^1.2.3",
     "@electric-sql/pglite": "0.5.14",
     "@electric-sql/pglite-socket": "0.2.17",
@@ -79,6 +78,8 @@
     "@nestjs/schematics": "^11.0.9",
     "@nestjs/testing": "^11.1.9",
     "@polkadot/types-support": "12.4.2",
+    "@swc/cli": "^0.7.9",
+    "@swc/core": "^1.13.21",
     "@testcontainers/postgresql": "^12.2.3",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
@@ -89,6 +90,7 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-prettier": "5.5.4",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
     "jest": "^30.2.0",
     "prettier": "^3.7.4",
     "source-map-support": "^0.5.21",
