@@ -1,10 +1,8 @@
-import { IncomingMessage } from 'node:http';
 import { Logger } from '@nestjs/common';
 import { MESSAGE_METADATA } from '@nestjs/websockets/constants';
 import { firstValueFrom, of, toArray } from 'rxjs';
 import { EthersGateway } from './ethers.gateway';
 import { EthersService } from './ethers.service';
-import { WebSocketSubscribeDto } from '../common/dto/websocket-subscribe.dto';
 
 describe('EthersGateway streams', () => {
   const service = {
@@ -13,10 +11,7 @@ describe('EthersGateway streams', () => {
   };
   const gateway = new EthersGateway(service as unknown as EthersService);
   const subscribe = (topic: string) =>
-    gateway.onEvent(
-      { client: 'jest', topic } as WebSocketSubscribeDto,
-      {} as WebSocket,
-    );
+    gateway.onEvent({ client: 'jest', topic }, {} as WebSocket);
 
   beforeEach(() => {
     service.newBlocksStream.mockReset();
@@ -85,9 +80,12 @@ describe('EthersGateway streams', () => {
       .spyOn(Logger.prototype, 'log')
       .mockImplementation(() => undefined);
 
-    gateway.handleConnection({}, {
-      rawHeaders: ['Host', '127.0.0.1:3000'],
-    } as IncomingMessage);
+    gateway.handleConnection(
+      {},
+      {
+        rawHeaders: ['Host', '127.0.0.1:3000'],
+      },
+    );
     gateway.handleDisconnect({});
     gateway.afterInit(gateway.server);
 

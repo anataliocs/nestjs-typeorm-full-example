@@ -5,19 +5,14 @@ import { SolkitController } from './solkit.controller';
 import { SolkitService } from './solkit.service';
 import { SolkitSdkService } from '../solkitsdk/solkit.sdk.service';
 import { ConfigService } from '@nestjs/config';
-import { SolkitSdkConfig } from '../solkitsdk/solkitSdkConfig';
 
 // Mock Solana Kit RPC creators to avoid real network/WebSocket initialization during tests
 jest.mock('@solana/kit', () => ({
   createSolanaRpc: jest.fn(() => ({
     // provide only the methods used by tests/services
-    getBlockHeight: jest.fn(() => ({
-      /* PendingRpcRequest mock */
-    })),
+    getBlockHeight: jest.fn(() => ({/* PendingRpcRequest mock */})),
   })),
-  createSolanaRpcSubscriptions: jest.fn(() => ({
-    /* RpcSubscriptions mock */
-  })),
+  createSolanaRpcSubscriptions: jest.fn(() => ({/* RpcSubscriptions mock */})),
 }));
 
 describe('SolkitController', () => {
@@ -54,7 +49,7 @@ describe('SolkitController', () => {
             wsServerUrl: 'wss://devnet.helius-rpc.com/',
             providerKeyPrefix: '?api-key=',
             network: 'Devnet',
-          } as SolkitSdkConfig);
+          });
         }
       })
       .compile();

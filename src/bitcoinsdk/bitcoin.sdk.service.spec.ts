@@ -461,7 +461,7 @@ describe('BitcoinSdkService', () => {
       calls = [];
       nodes = { [PRIMARY]: honest, [FALLBACK]: honest };
       jest.spyOn(global, 'fetch').mockImplementation((input, init) => {
-        const url = String(input as string);
+        const url = input instanceof Request ? input.url : input.toString();
         const { method, params } = JSON.parse(init?.body as string) as {
           method: string;
           params: unknown[];

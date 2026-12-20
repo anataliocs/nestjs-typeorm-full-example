@@ -101,7 +101,7 @@ describe('EthersService', () => {
     it('should emit an empty object when SDK returns null', async () => {
       const ethersSdkMock = jest
         .spyOn(ethersSdkService, 'getFinalizedBlock')
-        .mockResolvedValue(null as never);
+        .mockResolvedValue(null);
 
       const dto = await firstValueFrom(service.finalizedBlockForApi());
       expect(ethersSdkMock).toHaveBeenCalledTimes(1);
@@ -131,7 +131,7 @@ describe('EthersService', () => {
     it('should emit an empty object when SDK returns null', async () => {
       const ethersSdkMock = jest
         .spyOn(ethersSdkService, 'getBlock')
-        .mockResolvedValue(null as never);
+        .mockResolvedValue(null);
 
       const model = await firstValueFrom(
         service.getBlockByNumberForGraphQL(12345),
@@ -166,9 +166,7 @@ describe('EthersService', () => {
     });
 
     it('_getFinalizedBlocksJson should return empty object on null', async () => {
-      jest
-        .spyOn(ethersSdkService, 'getFinalizedBlock')
-        .mockResolvedValue(null as never);
+      jest.spyOn(ethersSdkService, 'getFinalizedBlock').mockResolvedValue(null);
 
       const dto = await service._getFinalizedBlocksJson();
       expect(dto).toEqual({});
@@ -190,7 +188,7 @@ describe('EthersService', () => {
     });
 
     it('_getBlockByNumberGraphQL should return empty object on null', async () => {
-      jest.spyOn(ethersSdkService, 'getBlock').mockResolvedValue(null as never);
+      jest.spyOn(ethersSdkService, 'getBlock').mockResolvedValue(null);
 
       const model = await service._getBlockByNumberGraphQL(99);
       expect(model).toEqual({});

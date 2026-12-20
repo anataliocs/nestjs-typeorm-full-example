@@ -59,10 +59,9 @@ export class EthersService {
 
   /** Latest block number as a `BlockNumber` DTO. */
   readonly _getBlockNumberJson: () => Promise<BlockNumber> =
-    async (): Promise<BlockNumber> =>
-      ({
-        blockNumber: await this.ethersSdkService.getBlockNumber(),
-      }) as BlockNumber;
+    async (): Promise<BlockNumber> => ({
+      blockNumber: await this.ethersSdkService.getBlockNumber(),
+    });
 
   /** Latest finalized block as a `FinalizedBlock` DTO; `{}` if there is none. */
   readonly _getFinalizedBlocksJson: () => Promise<FinalizedBlock> =

@@ -48,6 +48,9 @@ export default tseslint.config(
       'sonarjs/function-return-type': 'off',
       // Counts the declared params of typed callbacks, not their type's arity.
       'sonarjs/no-extra-arguments': 'off',
+      // False positive for jest mocks passed to expect(), e.g.
+      // expect(service.method).toHaveBeenCalled(), and route-metadata lookups.
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
 );

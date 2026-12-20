@@ -35,6 +35,6 @@ export function errorMsgWsResponse(payload: WebSocketSubscribeDto) {
     event: 'error',
     data: {
       message: `Invalid topic: ${payload.topic}`,
-    } as WsError,
+    },
   } as unknown as WsResponse<WsError>);
 }

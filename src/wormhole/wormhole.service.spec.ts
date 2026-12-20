@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { WormholeService } from './wormhole.service';
 import { ConfigService } from '@nestjs/config';
 import { WormholeSdkService } from '../wormholesdk/wormhole.sdk.service';
-import { WormholeSdkConfig } from '../wormholesdk/wormholeSdkConfig';
 import evm from '@wormhole-foundation/sdk/evm';
 import solana from '@wormhole-foundation/sdk/solana';
 import { Wormhole } from '@wormhole-foundation/sdk';
@@ -27,7 +26,7 @@ describe('WormholeService', () => {
           return jest.fn().mockReturnValue({
             wormholeNetwork: 'Testnet',
             platformArray: [evm, solana],
-          } as WormholeSdkConfig);
+          });
         }
       })
       .compile();

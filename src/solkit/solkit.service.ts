@@ -49,10 +49,9 @@ export class SolkitService {
 
   /** Latest finalized block height as a `SolanaBlockNumber` DTO. */
   private readonly _getBlockNumberJson: () => Promise<SolanaBlockNumber> =
-    async (): Promise<SolanaBlockNumber> =>
-      ({
-        blockNumber: (await this.solkitSdkService.getBlockNumber()).toString(),
-      }) as SolanaBlockNumber;
+    async (): Promise<SolanaBlockNumber> => ({
+      blockNumber: (await this.solkitSdkService.getBlockNumber()).toString(),
+    });
 
   /** Latest finalized block as a `SolanaFinalizedBlock` DTO; 404 if there is none. */
   private readonly _getFinalizedBlocksJson: () => Promise<SolanaFinalizedBlock> =
@@ -71,7 +70,7 @@ export class SolkitService {
       blockNumber: block.blockHeight?.toString() ?? '0',
       date: this.getCreationDateIso(block.blockTime),
       hash: block.blockhash,
-    } as SolanaFinalizedBlock;
+    };
   }
 
   /** REST: RPC provider connection status. */
@@ -112,7 +111,7 @@ export class SolkitService {
       transactionCount: Array.isArray(solkitBlock.transactions)
         ? solkitBlock.transactions.length
         : 0,
-    } as SolanaBlock;
+    };
   };
 
   private getCreationDateIso(solkitBlockTime: UnixTimestamp | null) {

@@ -13,7 +13,7 @@ const mockCreateCardResponseDto: CreateCardResponseDto = {
 const mockAccountDataDto = {
   availableBalance: '100',
   availableToAllocate: '1000',
-} as AccountBalanceDto;
+};
 
 const mockPaginationMetaDto = {
   totalItems: 1,
@@ -79,7 +79,7 @@ const mockCardDtoArray: CardDto[] = [mockCardDto];
 const mockCardDtoWrapperDto = {
   items: mockCardDtoArray,
   meta: mockPaginationMetaDto,
-} as CardWrapperDto;
+};
 
 export function clientErrorResponse(errorMsg: string): AxiosError {
   return {
@@ -110,9 +110,7 @@ type StandardHeaders = {
 };
 
 type ExpectedDtoTypes =
-  | AccountBalanceDto
-  | CardWrapperDto
-  | CreateCardResponseDto;
+  AccountBalanceDto | CardWrapperDto | CreateCardResponseDto;
 
 export function mockAxiosGetResponseByUrl(
   url: string,

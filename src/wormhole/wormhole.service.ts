@@ -35,6 +35,6 @@ export class WormholeService {
       nativeTokenDecimals: chainConfig.nativeTokenDecimals,
       wrappedNativeSymbol: chainConfig.wrappedNative?.symbol || '',
       coreBridgeAddress: chainConfig.contracts.coreBridge || '',
-    } as ChainConfigDto;
+    };
   }
 }

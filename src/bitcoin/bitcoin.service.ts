@@ -49,10 +49,9 @@ export class BitcoinService {
 
   /** Chain tip height as a `BitcoinBlockNumber` DTO. */
   readonly _getBlockNumberJson: () => Promise<BitcoinBlockNumber> =
-    async (): Promise<BitcoinBlockNumber> =>
-      ({
-        blockNumber: await this.bitcoinSdkService.getBlockNumber(),
-      }) as BitcoinBlockNumber;
+    async (): Promise<BitcoinBlockNumber> => ({
+      blockNumber: await this.bitcoinSdkService.getBlockNumber(),
+    });
 
   /** Latest finalized block as a `BitcoinFinalizedBlock` DTO; `{}` if there is none yet. */
   readonly _getFinalizedBlocksJson: () => Promise<BitcoinFinalizedBlock> =
@@ -66,7 +65,7 @@ export class BitcoinService {
         blockNumber: blockOrNull.height,
         date: blockOrNull.block.getUTCDate().toISOString(),
         hash: blockOrNull.hash,
-      } as BitcoinFinalizedBlock;
+      };
     };
 
   /** Block by height as a `BitcoinBlock` GraphQL model; `null` above the chain tip. */
@@ -76,13 +75,13 @@ export class BitcoinService {
     const blockOrNull = await this.bitcoinSdkService.getBlock(blockNumber);
     return blockOrNull === null
       ? null
-      : ({
+      : {
           creationDate: blockOrNull.block.getUTCDate().toISOString(),
           blockNumber: blockOrNull.height,
           hash: blockOrNull.hash,
           transactionCount: blockOrNull.block.transactions?.length ?? 0,
           nonce: blockOrNull.block.nonce,
-        } as BitcoinBlock);
+        };
   };
 
   /** REST: RPC provider connection status. */

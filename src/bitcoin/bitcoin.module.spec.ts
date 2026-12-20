@@ -97,11 +97,12 @@ describe('BitcoinModule', () => {
   it('should apply fallback, resilience and polling settings from the environment', async () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')
-      .mockImplementation((input) =>
-        String(input as string).startsWith('https://primary.example')
+      .mockImplementation((input) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        return url.startsWith('https://primary.example')
           ? Promise.reject(new TypeError('fetch failed'))
-          : Promise.resolve(jsonRpcResponse({ result: 840000, error: null })),
-      );
+          : Promise.resolve(jsonRpcResponse({ result: 840000, error: null }));
+      });
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const module = await compile({
       BITCOIN_RPC_SERVER_URL: 'https://primary.example/',

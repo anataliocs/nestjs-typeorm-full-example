@@ -2,7 +2,6 @@ import { NestApplication, NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger, VersioningType } from '@nestjs/common';
-import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 import { WsAdapter } from '@nestjs/platform-ws';
 
 async function bootstrap() {
@@ -33,7 +32,7 @@ async function bootstrap() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
-  } as CorsOptions);
+  });
   logger.warn(`WARNING: CORS is enabled for local development only.`);
 
   app.enableVersioning({

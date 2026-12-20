@@ -1,11 +1,9 @@
 import { Logger } from '@nestjs/common';
 import { WsResponse } from '@nestjs/websockets';
 import { MESSAGE_METADATA } from '@nestjs/websockets/constants';
-import { IncomingMessage } from 'node:http';
 import { firstValueFrom, Observable, Subscription } from 'rxjs';
 import { BITCOIN_SUBSCRIBE_EVENT, BitcoinGateway } from './bitcoin.gateway';
 import { BitcoinSdkService } from '../bitcoinsdk/bitcoin.sdk.service';
-import { WebSocketSubscribeDto } from '../common/dto/websocket-subscribe.dto';
 import { createBitcoinTestingModule } from './__testutil__/bitcoin.testing-module';
 import {
   GENESIS_DATE_ISO,
@@ -21,7 +19,7 @@ describe('BitcoinGateway', () => {
 
   const client = {} as WebSocket;
   const subscribe = (topic: string) =>
-    gateway.onEvent({ client: 'jest', topic } as WebSocketSubscribeDto, client);
+    gateway.onEvent({ client: 'jest', topic }, client);
 
   beforeEach(async () => {
     jest.useFakeTimers();
@@ -121,9 +119,12 @@ describe('BitcoinGateway', () => {
   });
 
   it('handleConnection should log the request headers', () => {
-    gateway.handleConnection({}, {
-      rawHeaders: ['Host', '127.0.0.1:3000'],
-    } as IncomingMessage);
+    gateway.handleConnection(
+      {},
+      {
+        rawHeaders: ['Host', '127.0.0.1:3000'],
+      },
+    );
 
     expect(logSpy).toHaveBeenCalledWith(
       'Connected Websocket: Host 127.0.0.1:3000',

@@ -3,7 +3,6 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Sdk } from '@peaq-network/sdk';
 import { PeaqSdkService } from './peaq.sdk.service';
-import { PeaqSdkConfig } from './peaqSdkConfig';
 import { CONFIG_OPTIONS, ServerStatus } from '../sdk/sdk.common';
 
 const DEFAULT_WSS_URL = 'wss://quicknode1.peaq.xyz';
@@ -20,7 +19,7 @@ describe('PeaqSdkService', () => {
         PeaqSdkService,
         {
           provide: CONFIG_OPTIONS,
-          useValue: { wssServerUrl: DEFAULT_WSS_URL } as PeaqSdkConfig,
+          useValue: { wssServerUrl: DEFAULT_WSS_URL },
         },
         {
           provide: ConfigService,

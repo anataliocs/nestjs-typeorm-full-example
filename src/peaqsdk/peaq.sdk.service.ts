@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Sdk } from '@peaq-network/sdk';
-import type { Options } from '@peaq-network/sdk/src/types/common';
 import * as peaqSdkConfig from './peaqSdkConfig';
 import { CONFIG_OPTIONS, SdkService, SdkServiceBase } from '../sdk/sdk.common';
 
@@ -33,7 +32,7 @@ export class PeaqSdkService
     this._rpcServerProvider = async () =>
       await Sdk.createInstance({
         baseUrl: this._wssServerUrl,
-      } as Options);
+      });
 
     this.logger.log(`Peaq SDK Rpc Server Type: Substrate`);
   }
