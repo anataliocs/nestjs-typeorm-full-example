@@ -35,6 +35,7 @@ import {
   RPC_PATH,
 } from './support/rpc-faults';
 import { GENESIS, SLOTS_IN_AN_EPOCH } from './support/fixtures';
+import { LOAD_BLOCK_TIME, LOAD_TEST_TIMEOUT_MS, runLoad } from './support/load';
 
 const FINALITY_LAG = 2 * SLOTS_IN_AN_EPOCH;
 
@@ -170,11 +171,15 @@ describe('Ethers API (e2e)', () => {
   async function createApp({
     via = 'anvil',
     listen = false,
-  }: { via?: 'anvil' | 'proxy'; listen?: boolean } = {}): Promise<
-    INestApplication<App>
-  > {
+    rpcUrl,
+  }: {
+    via?: 'anvil' | 'proxy';
+    listen?: boolean;
+    /** Another node to point the app at, overriding `via`. */
+    rpcUrl?: string;
+  } = {}): Promise<INestApplication<App>> {
     process.env.ETHERS_RPC_SERVER_URL =
-      via === 'anvil' ? anvil.rpcUrl : wiremock.getUrl(RPC_PATH);
+      rpcUrl ?? (via === 'anvil' ? anvil.rpcUrl : wiremock.getUrl(RPC_PATH));
 
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
@@ -639,6 +644,103 @@ describe('Ethers API (e2e)', () => {
         );
       });
     });
+  });
+
+  describe('under contender load', () => {
+    /**
+     * Its own node, mining every LOAD_BLOCK_TIME seconds: the shared node
+     * automines, which the tests above rely on for exact block numbers.
+     */
+    const loadNode = useAnvil({
+      start: () =>
+        new AnvilContainer(
+          new AnvilOptions().account
+            .withAccounts(1)
+            .mining.withBlockTime(LOAD_BLOCK_TIME)
+            .mining.withSlotsInAnEpoch(SLOTS_IN_AN_EPOCH),
+        ).start(),
+    });
+
+    const headOf = () => loadNode.client.getBlockNumber();
+
+    async function burst() {
+      const [{ privateKey }] = await loadNode.accounts();
+      const result = await runLoad(loadNode, privateKey!);
+      expect(result.txsSent).toBeGreaterThan(0);
+      expect(result.txsConfirmed).toBeGreaterThan(0);
+      return result;
+    }
+
+    it(
+      'block-number and finalized-block stay consistent while a burst lands',
+      async () => {
+        const app = await createApp({ rpcUrl: loadNode.rpcUrl, listen: true });
+        const http = request(`http://127.0.0.1:${portOf(app)}`);
+
+        let running = true;
+        const done = burst().finally(() => (running = false));
+        const heads: number[] = [];
+        const finalized = new Map<number, Required<FinalizedBlockJson>>();
+        while (running) {
+          const [head, fin] = await Promise.all([
+            http.get('/v1/ethers/block-number').expect(200),
+            http.get('/v1/ethers/finalized-block').expect(200),
+          ]);
+          heads.push((head.body as { blockNumber: number }).blockNumber);
+          const block = fin.body as Required<FinalizedBlockJson>;
+          finalized.set(block.blockNumber, block);
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        await done;
+
+        // The head never goes backwards and ends where the node is.
+        expect(heads).toEqual([...heads].sort((a, b) => a - b));
+        const before = await headOf();
+        const res = await http.get('/v1/ethers/block-number').expect(200);
+        const after = await headOf();
+        const last = BigInt((res.body as { blockNumber: number }).blockNumber);
+        expect(last).toBeGreaterThanOrEqual(before);
+        expect(last).toBeLessThanOrEqual(after);
+
+        // Every finalized block the app reported is still canonical.
+        for (const [n, block] of finalized) {
+          const onChain = await loadNode.client.getBlock({
+            blockNumber: BigInt(n),
+          });
+          expect(block.hash).toBe(onChain.hash);
+          expect(BigInt(n)).toBeLessThanOrEqual(after);
+        }
+      },
+      LOAD_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'GraphQL counts the transactions in blocks mined by the burst',
+      async () => {
+        const app = await createApp({ rpcUrl: loadNode.rpcUrl });
+        const baseline = await headOf();
+        const { txsConfirmed } = await burst();
+        const head = await headOf();
+
+        let total = 0;
+        for (let n = baseline + 1n; n <= head; n++) {
+          const block = await loadNode.client.getBlock({ blockNumber: n });
+          const res = await queryBlock(app, Number(n)).expect(200);
+
+          expect(
+            (res.body as GraphQLResponse).data?.getBlockByNumber,
+          ).toMatchObject({
+            blockNumber: String(n),
+            hash: block.hash,
+            transactionCount: block.transactions.length,
+          });
+          total += block.transactions.length;
+        }
+        // Funding transfers land too, so the chain holds at least the spam.
+        expect(total).toBeGreaterThanOrEqual(txsConfirmed);
+      },
+      LOAD_TEST_TIMEOUT_MS,
+    );
   });
 
   describe('through a fault-injecting WireMock proxy', () => {
